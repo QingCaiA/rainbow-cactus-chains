@@ -1,0 +1,280 @@
+$ lean --version
+Lean (version 4.19.0, x86_64-w64-windows-gnu, commit 6caaee842e94, Release)
+mathlib
+c44e0c8ee63ca166450922a373c7409c5d26b00b
+plausible
+77e08eddc486491d7b9e470926b3dbe50319451a
+LeanSearchClient
+25078369972d295301f5a1e53c3e5850cf6d9d4c
+importGraph
+e6a9f0f5ee3ccf7443a0070f92b62f8db12ae82b
+proofwidgets
+c4919189477c3221e6a204008998b0d724f49904
+aesop
+5d50b08dedd7d69b3d9b3176e0d58a23af228884
+Qq
+fa4f7f15d97591a9cf3aa7724ba371c7fc6dda02
+batteries
+f5d04a9c4973d401c8c92500711518f7c656f034
+Cli
+02dbd02bc00ec4916e99b04b2245b30200e200d0
+The addendum is built into an empty directory against the compiled main library.
+$ lean -j1 -DwarningAsError=true -o $BUILD/Supplement/Comparison.olean Supplement/Comparison.lean
+$ lean -j1 -DwarningAsError=true Supplement/Audit.lean
+theorem Rainbow.ChainRate.above_five_fourths.{u_1} : ∀ {W : Type u_1} {X : Finset W} {G : W → W → Prop},
+  Rainbow.ChainRate.Order X G →
+    ∀ (M : ℝ),
+      0 ≤ M →
+        ∀ᶠ (k : ℕ) in Filter.atTop,
+          ∃ (N : ℕ),
+            IsLeast {n : ℕ | Rainbow.Graph.Universal X G k n} N ∧ M * ↑k ^ (5 / 4) < ↑N ∧ M * ↑N < ↑k ^ (4 / 3) :=
+fun {W : Type u_1} {X : Finset W} {G : W → W → Prop} (order : Rainbow.ChainRate.Order X G) (M : ℝ) (hm : 0 ≤ M) =>
+  Exists.casesOn order
+    fun (L : ℕ)
+      (h :
+        0 < L ∧
+          ∀ᶠ (k : ℕ) in Filter.atTop,
+            ∃ (N : ℕ),
+              Rainbow.ChainRate.Least X G k N ∧
+                Rainbow.ChainRate.rate k / ↑L < ↑N ∧ ↑N ≤ 131 * Rainbow.ChainRate.rate k) =>
+    And.casesOn h
+      fun (pos : 0 < L)
+        (ev :
+          ∀ᶠ (k : ℕ) in Filter.atTop,
+            ∃ (N : ℕ),
+              Rainbow.ChainRate.Least X G k N ∧
+                Rainbow.ChainRate.rate k / ↑L < ↑N ∧ ↑N ≤ 131 * Rainbow.ChainRate.rate k) =>
+      let_fun logs := Filter.Tendsto.comp Real.tendsto_log_atTop tendsto_natCast_atTop_atTop;
+      let_fun rat :=
+        Filter.Tendsto.congr'
+          (Filter.mp_mem (Filter.eventually_gt_atTop 0)
+            (Filter.univ_mem'
+              (id fun (k : ℕ) (hk : 0 < k) =>
+                of_eq_true
+                  (Eq.trans
+                    (congrArg (fun (x : ℝ) => x / Real.log ↑k ^ 4 = ↑k / Real.log ↑k ^ 4)
+                      (Real.exp_log (Nat.cast_pos.mpr hk)))
+                    (eq_self (↑k / Real.log ↑k ^ 4))))))
+          (Filter.Tendsto.comp (Real.tendsto_exp_div_pow_atTop 4) logs);
+      Filter.mp_mem (Rainbow.ChainRate.between (Exists.intro L ⟨pos, ev⟩) M hm)
+        (Filter.mp_mem (Filter.Tendsto.eventually rat (Filter.eventually_ge_atTop ((M * ↑L) ^ 12)))
+          (Filter.mp_mem Rainbow.ChainRate.regular
+            (Filter.mp_mem ev
+              (Filter.univ_mem'
+                (id
+                  fun (k : ℕ)
+                    (e :
+                      ∃ (N : ℕ),
+                        Rainbow.ChainRate.Least X G k N ∧
+                          Rainbow.ChainRate.rate k / ↑L < ↑N ∧ ↑N ≤ 131 * Rainbow.ChainRate.rate k)
+                    (h : Rainbow.ChainRate.Regular k) (large : (M * ↑L) ^ 12 ≤ ↑k / Real.log ↑k ^ 4)
+                    (sep :
+                      ∃ (N : ℕ),
+                        IsLeast {n : ℕ | Rainbow.Graph.Universal X G k n} N ∧ M * ↑k < ↑N ∧ M * ↑N < ↑k ^ (4 / 3)) =>
+                  Exists.casesOn e
+                    fun (N : ℕ)
+                      (h_1 :
+                        Rainbow.ChainRate.Least X G k N ∧
+                          Rainbow.ChainRate.rate k / ↑L < ↑N ∧ ↑N ≤ 131 * Rainbow.ChainRate.rate k) =>
+                    And.casesOn h_1
+                      fun (p : Rainbow.ChainRate.Least X G k N)
+                        (right : Rainbow.ChainRate.rate k / ↑L < ↑N ∧ ↑N ≤ 131 * Rainbow.ChainRate.rate k) =>
+                      And.casesOn right
+                        fun (lo : Rainbow.ChainRate.rate k / ↑L < ↑N) (right : ↑N ≤ 131 * Rainbow.ChainRate.rate k) =>
+                        Exists.casesOn sep
+                          fun (n : ℕ)
+                            (h_2 :
+                              IsLeast {n : ℕ | Rainbow.Graph.Universal X G k n} n ∧
+                                M * ↑k < ↑n ∧ M * ↑n < ↑k ^ (4 / 3)) =>
+                          And.casesOn h_2
+                            fun (best : IsLeast {n : ℕ | Rainbow.Graph.Universal X G k n} n)
+                              (right : M * ↑k < ↑n ∧ M * ↑n < ↑k ^ (4 / 3)) =>
+                            And.casesOn right fun (left : M * ↑k < ↑n) (upper : M * ↑n < ↑k ^ (4 / 3)) =>
+                              let_fun same := IsLeast.unique best p;
+                              Eq.ndrec (motive := fun (n : ℕ) =>
+                                IsLeast {n : ℕ | Rainbow.Graph.Universal X G k n} n →
+                                  M * ↑k < ↑n → M * ↑n < ↑k ^ (4 / 3) → ∃ (N : ℕ), ⋯)
+                                (fun (best : IsLeast {n : ℕ | Rainbow.Graph.Universal X G k n} N) (left : M * ↑k < ↑N)
+                                    (upper : M * ↑N < ↑k ^ (4 / 3)) =>
+                                  Exists.intro N ⟨p, ⟨⋯, upper⟩⟩)
+                                (Eq.symm same) best left upper)))))
+'Rainbow.ChainRate.above_five_fourths' depends on axioms: [propext, Classical.choice, Quot.sound]
+theorem Rainbow.ChainRate.chain_window : ∀ (M : ℝ),
+  0 ≤ M →
+    ∀ᶠ (k : ℕ) in Filter.atTop,
+      ∃ (N : ℕ),
+        IsLeast {n : ℕ | Rainbow.Graph.Universal Finset.univ Rainbow.Graph.Chain k n} N ∧
+          M * ↑k ^ (5 / 4) < ↑N ∧ M * ↑N < ↑k ^ (4 / 3) :=
+fun (M : ℝ) (hm : 0 ≤ M) =>
+  Rainbow.ChainRate.above_five_fourths (Rainbow.ChainRate.family_order Rainbow.ChainRate.chain_member) M hm
+'Rainbow.ChainRate.chain_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS transitive axiom audit for 1291 declarations, union [propext, Quot.sound, Classical.choice]
+$ lean -j1 -DwarningAsError=true --run Supplement/Replay.lean
+Rainbow.Scale  21 declarations
+Rainbow.Basic  22 declarations
+Rainbow.Trail  38 declarations
+Rainbow.Counts  29 declarations
+Rainbow.Star  24 declarations
+Rainbow.Peel  14 declarations
+Rainbow.Return  19 declarations
+Rainbow.Double  11 declarations
+Rainbow.ListBound  2 declarations
+Rainbow.Connect  4 declarations
+Rainbow.Blocks  11 declarations
+Rainbow.Windmill  36 declarations
+  identical theorem Rainbow.links.eq_1
+  identical theorem Rainbow.verts.eq_1
+Rainbow.Root  3 declarations
+Rainbow.Fork  17 declarations
+Rainbow.Collision  4 declarations
+Rainbow.Guard  20 declarations
+Rainbow.SmallRow  20 declarations
+Rainbow.Grow  37 declarations
+Rainbow.Rotate  15 declarations
+Rainbow.Radial  26 declarations
+Rainbow.BigSpoke  20 declarations
+Rainbow.Frequency  15 declarations
+Rainbow.Incidence  6 declarations
+Rainbow.Medium  4 declarations
+Rainbow.Rank  8 declarations
+Rainbow.Loads  30 declarations
+Rainbow.Observer  14 declarations
+Rainbow.Energy  9 declarations
+Rainbow.Row  14 declarations
+Rainbow.Local  4 declarations
+Rainbow.Cross  3 declarations
+Rainbow.Finish  2 declarations
+Rainbow.Bands  2 declarations
+Rainbow.Screen  4 declarations
+Rainbow.Prune  6 declarations
+Rainbow.MassBound  11 declarations
+Rainbow.Roots  14 declarations
+Rainbow.Exchange  6 declarations
+Rainbow.Harmonic  5 declarations
+Rainbow.PeelEnds  8 declarations
+Rainbow.TwoPalettes  29 declarations
+Rainbow.Parameters  12 declarations
+Rainbow.Budget  47 declarations
+Rainbow.Quotas  14 declarations
+Rainbow.EmbedDefs  37 declarations
+Rainbow.EmbedRings  11 declarations
+Rainbow.Embed  19 declarations
+Rainbow.EmbedGraph  63 declarations
+Rainbow.Delete  17 declarations
+Rainbow.Finite  8 declarations
+Rainbow.UpperPlan  12 declarations
+Rainbow.UpperCuts  46 declarations
+Rainbow.UpperSplit  20 declarations
+Rainbow.UpperPotential  3 declarations
+Rainbow.UpperGrowth  35 declarations
+Rainbow.Upper  2 declarations
+Rainbow.Realize  28 declarations
+Rainbow.Threshold  15 declarations
+Rainbow.Graph  18 declarations
+Rainbow.AnyBudget  7 declarations
+Rainbow.Simultaneous  4 declarations
+Rainbow.Forcing  2 declarations
+Rainbow.Bundle  1 declarations
+Rainbow.Reserve  26 declarations
+Rainbow.Width  5 declarations
+Rainbow.PacketPlan  15 declarations
+Rainbow.ModuleColor  24 declarations
+Rainbow.ThreeChain  29 declarations
+Rainbow.Bouquet  39 declarations
+Rainbow.Seed  42 declarations
+Rainbow.Fringe  13 declarations
+Rainbow.Family  30 declarations
+Rainbow.SplitOne  3 declarations
+Rainbow.Results  13 declarations
+Rainbow.Examples  23 declarations
+Rainbow.Separation  21 declarations
+Rainbow  0 declarations
+Supplement.Comparison  2 declarations
+1293 entries, 2 identical repeats
+PASS kernel replay, 78 modules, 1291 declarations, 1006 theorem declarations
+SHA-256 of combined verification inputs
+55e97be96000b5e9e290c9e74482e5e317861499a5540353ce845471bded8cea  lean-toolchain
+05cece61c2a1762ba7434fb16490c7939e12febe3cb909aa06e3b0debc1cfe9e  lakefile.toml
+5cce02b67552fa00f75fe1879b79b600adde0d5867784c4d32cb5eca2e1f3230  lake-manifest.json
+8e13ec0d7cdd972a58f4105214502c95e03d6ef5359d31a31f53d0aafa7389a3  Rainbow.lean
+93627fd32dd0d9b6b58db05fdbb06c33cedd89ed62a83584a4a6be5cb68f19c8  supplement.py
+6fe680549c5f91f3674a8355ebd0b96be76718cc67ddc4f68d4c25d4fe60376d  Rainbow/AnyBudget.lean
+99224978169e136dd88e3279a0f72f4b4f5e5992e2ecb4ae4b03534ccffa291e  Rainbow/Bands.lean
+21c46da717f466a03f19e7d3ef266960a6e44fbf08c403047e5bd735713f73d5  Rainbow/Basic.lean
+d537a1e82a042bb58b165c24eef45fdceb1f0395fc94f53ed1034ed63a560b91  Rainbow/BigSpoke.lean
+f5bb53ab3db7a3056e1f0da00427a2cdbcd8621f74b55fa27500980f366c86d8  Rainbow/Blocks.lean
+414f8a49026d60da8674e9c0a4e6b56f1bd3b7ea45f7dd2eb8dff519653ecdcb  Rainbow/Bouquet.lean
+330ba5d0ced00a9069746dc9a27d08ecf9978b1c467340ac635564ef8b804903  Rainbow/Budget.lean
+36482fa2a204487cfe72001e943c18764cb94b12abf04abb053b55f93d969627  Rainbow/Bundle.lean
+101d8fb079dc6684e56d267daa5b312d9d15c154e36972bdd3a20a41dbbe584e  Rainbow/Collision.lean
+62c581218e5a12ab1fc8eb181e32cc288861c9243808161bee15a9fd3ae9cd99  Rainbow/Connect.lean
+ada2bb4f9f1fa9ed01ffa8246460fddef11b8623cc43d9d2c5c038e4d2e96371  Rainbow/Counts.lean
+211e86d83d1703499e37755e4c29e25d370a236c7b2f0004bd132eaff6fcbdad  Rainbow/Cross.lean
+2af99ce0010b6e86e64ca59168270eed28fd11e01d22bc251f49460f7ea4dbfe  Rainbow/Delete.lean
+a4e9b26b820acf9e78263b6b95dcee951f98c0e3ebad54d0c7cd8571780f940b  Rainbow/Double.lean
+12b24a9c8ed4a020d58d2201298eec36defbbd62d74a4dce1e2aa0924752581a  Rainbow/Embed.lean
+e1b8f4297ee4c86a07ad3ba812765f37541d6ba304f758dac7f64f57a5aed77a  Rainbow/EmbedDefs.lean
+a247d96268d01689247138ed7eacaf333df37c51ce871b861719b4c28bec33ba  Rainbow/EmbedGraph.lean
+151a560dd861f72f8c7a902b0185615d3c26a5fd5a1d3f902ad35b7a2862a754  Rainbow/EmbedRings.lean
+bf19a5678611c3ddb2495087794d2f81d87b24552bfebae06081338deedd05a1  Rainbow/Energy.lean
+f7b9f426830ff8ff324098747089712d362535a11b67ad4639456321da716c8a  Rainbow/Examples.lean
+1a96d897fcda3a95ae48452742ac8c002b19b256e79c3a9dc1e48a198c82bd2d  Rainbow/Exchange.lean
+6b2822e2db5e3e91255af4e3b0fb78f47ecefba77432de8513e7f15c63b2ada5  Rainbow/Family.lean
+adf81263bef817bb12d2d96fe0f4963d36a99aab19e39d23e24b7a7872c716e9  Rainbow/Finish.lean
+9611e1b2c73c2c4888c4e5a5099a1a7df01b6076ff3a2e6ff643cda0f8c09a11  Rainbow/Finite.lean
+c8ac30824f1df9a63c155a42dac422a1bd1fff982843785a73b583cf10cfe7f9  Rainbow/Forcing.lean
+5d0fb5d2ebdf924b1d5c639ce2358e52e3088c136a0ba92310ea4dcc732125b8  Rainbow/Fork.lean
+eed3e35bae8d1628c94d4699bac3192faab02e9ea7f50cd7000003c9c8ffbc5c  Rainbow/Frequency.lean
+1cf1088a32825f6ccb8c6aa5e9212dc207de511c43ef42b4f1f8e81079aa107f  Rainbow/Fringe.lean
+aa976e1f04d0564af47db41d312e573abc6814cdf8cbf55230f71400efcc8736  Rainbow/Graph.lean
+3d7b67763a5fc400646e1821863cb6bc3346b96e8684a85b5ce0de53cc7fe732  Rainbow/Grow.lean
+fc0c9f71b935558ac1291a5a977d01d6b85fdf003c7507a360497a7b6132b5a7  Rainbow/Guard.lean
+1e9251dca61ae8bb0abab4c931e4aede9bd8c0925c7d16e1305b27ac7e8dc00b  Rainbow/Harmonic.lean
+05454c39ba8b3f6944bd54d8eb47643a7add13ca2317c3a40e32a2bae79040aa  Rainbow/Incidence.lean
+b19f20e20280e596d98cef25318824ae5a7a98eaadcaff5cb7c1bdfe6987e1e6  Rainbow/ListBound.lean
+fe1d6f1ad94dfe89ef5769cc316db796d764d67093f60444a2172e4bb2c71e65  Rainbow/Loads.lean
+293b18f20e63e327c2d5e2fa2582f940aed8a57168a56eeecab4b288c7a296f3  Rainbow/Local.lean
+aa6e9d0cc2c255c40bd3f1a27afa3f9b1c80eaf55338a0221043cd8beac4c6db  Rainbow/MassBound.lean
+2d31913deca71ccf5852c75c9b244c1d85f08ea3d9e2f5c63ebee0af39a932b5  Rainbow/Medium.lean
+709d1d6b1984762c211495e5373f847d2f724a6afb9e7e93e6bde3e7f14b9635  Rainbow/ModuleColor.lean
+f8ce7af1eae3d2a7a7d8cbc80526f5b1ad03e341dd5f7a61eecf9348d098429f  Rainbow/Observer.lean
+aa297621859d6b42cf53869b9c0f4eea2069dd2bbc4cc1e4690a04e5c1775070  Rainbow/PacketPlan.lean
+02670d7b7a154b8b14f3ee82ce1283f2b3fa07ecb952d0224a01938f0afe4e04  Rainbow/Parameters.lean
+ab050d8d2cc5fc650ea9d67b20c204fccadb8e56bda74aa4a18f9c8d3ad48d0c  Rainbow/Peel.lean
+8e8818e9c7eaa4168c80cdd26461b8ad64f707cdb732579ddb9d79d203ab3819  Rainbow/PeelEnds.lean
+ca04c05e349031c99c1edc7266a95684f2fb939ae8eff6441c753a6d0ce29ca1  Rainbow/Prune.lean
+dfaed60a2c2687da29b686cf05bd5204d20ca89aac0676a8ada5d6c3c2e37ca6  Rainbow/Quotas.lean
+e8c3852effc5d1423024f2fad9f40988876ded61bff75dc261463a4d9eb62f9f  Rainbow/Radial.lean
+a7e7c5520fb79af1a19370a79e3193b8307242757c5c87dfeec35931b3fee9d9  Rainbow/Rank.lean
+799ab2a0e71acba1b1fe12852fc5dd75587752271368c0caf5208a938925d369  Rainbow/Realize.lean
+15463edec5be07946bec5c90542030609a20ca176aa493f04ff4a9db0750cfad  Rainbow/Reserve.lean
+996890c9f309e87f83ac660d7daed4e1eeee46a87ecbee0578cc2fbaf820acd5  Rainbow/Results.lean
+3c3b0b91c85c69cc2203e3320a323d5f460eae168d14bff6b46c964af0a6e85a  Rainbow/Return.lean
+383a3858d2f575671e2af540f9ed5b63788487243d94fd4db5056a5739bc6254  Rainbow/Root.lean
+6fb02287114581c1f3132f372bd14e63373a460b70720c875311d242b104cc97  Rainbow/Roots.lean
+7b24670a53d3d73d6a889145e2e66268cd844ea4c06ddcacf72da4fbb0debf12  Rainbow/Rotate.lean
+897f6e48a8cc8f60ce0654f0e75910b4926459564ac437644c67725a87ba518d  Rainbow/Row.lean
+147ff834844dd16722cafe6f0469141d03da68a4ca999799835e5da28e7a62b3  Rainbow/Scale.lean
+5a4b436c800caec7e670df964886d30aa969694c325a4f6994abd24659f22e94  Rainbow/Screen.lean
+336d29a52fe33c1c1b2b717b72e98a65b817e1579bd72eda6ac2d39ed404981d  Rainbow/Seed.lean
+582b282253dd5c47ae8b2a9ad6ef9bb092875d56e9acbd49343f62cb92177927  Rainbow/Separation.lean
+9f5be641fece8c239bcb298d4d2be93d3c786114f66b6071a1737d597bf9234a  Rainbow/Simultaneous.lean
+151406bed8f769f32f231db4861d261253376070767aeba345a654b4dfd56195  Rainbow/SmallRow.lean
+e04aa33c46a71e1d73f8bad525aec8cb70361ec6603d8a819d6c8db3ce0d6d0e  Rainbow/SplitOne.lean
+c8bd0f10d614394a81fd7282d92101dd8958bba09a1ac480c391fe10d8bd39a6  Rainbow/Star.lean
+4ad489913f876ab89a125095de1bf4efd0682047e28c0f8c9eb12b15d5aeefbc  Rainbow/ThreeChain.lean
+51607165162336e441626f909df092af4c7d8a942047809dcc88c31555f4f692  Rainbow/Threshold.lean
+9a794bcc7a204d04e56c8b7dc204252507c0baa14cc433ba0c2ff5eb92116e26  Rainbow/Trail.lean
+1f83ff522542341e33f76029bf7258de9ec5c9100bd482590726100ddb25c5e8  Rainbow/TwoPalettes.lean
+179ed6a423b68c27657c1bf6425baed768490e41d7bc018c475cb7bcb9bb550c  Rainbow/Upper.lean
+c20415250b104a47ecd7133314e5a23217b5ef388199c616217c9812baec8464  Rainbow/UpperCuts.lean
+6f50200df9c45ab837c80531ac91db2a324e00a5a1c02fd50d1d764fc50aae92  Rainbow/UpperGrowth.lean
+6c9a632ec69f5207558147103587b9cdc8b43eef51c9defa92cdfe1118798e36  Rainbow/UpperPlan.lean
+d1cf461dac0a90dae978bf75a4021cee45bd0d0ec729248e4e55daac160711c4  Rainbow/UpperPotential.lean
+42f709f0f384dfb2e95985402bd3596e5616f6892acd2da7b3d3603e7783357b  Rainbow/UpperSplit.lean
+91e35600a88f74387cab4695353bc31497da67374b06d1dd5fe05ed99eb63ecf  Rainbow/Width.lean
+f21d9a1b91359ff0ba3e39d2606f8bb173325372615f1f5930f148cbb350223c  Rainbow/Windmill.lean
+9dc0051026d5e7e4c2ae0ebc7e5247483db24b4820c7a6edb915f737097c45f4  Supplement/Audit.lean
+b597180d93b92d32a076d2f6b314a878e0436f7a09f43ba4c999f59c5406a53f  Supplement/Comparison.lean
+72f0d77327791e67a3a0cdece1913ed18c0ba0d109dcab42871671796fd141ca  Supplement/Replay.lean
+PASS combined checks
